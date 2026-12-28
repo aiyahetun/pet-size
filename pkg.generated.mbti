@@ -1,0 +1,56 @@
+// Generated file, DON'T EDIT IT
+package "username/pet-size"
+
+// Values
+pub fn ease_of(Garment) -> Double
+
+pub fn pattern_dims(Measurements, Garment) -> PatternDims?
+
+pub fn report(Measurements, Garment) -> String
+
+pub fn round1(Double) -> Double
+
+pub fn size_chart() -> Array[SizeRow]
+
+pub fn size_chart_markdown() -> String
+
+pub fn size_label(Double) -> String
+
+pub fn validate(Measurements) -> Bool
+
+// Errors
+
+// Types and methods
+pub(all) enum Garment {
+  Vest
+  Hoodie
+  Raincoat
+}
+
+pub(all) struct Measurements {
+  neck : Double
+  chest : Double
+  back : Double
+}
+
+pub(all) struct PatternDims {
+  size_label : String
+  chest_width : Double
+  neck_opening : Double
+  back_length : Double
+  belly_length : Double
+  fabric_length : Double
+  ease : Double
+}
+
+pub(all) struct SizeRow {
+  label : String
+  chest_min : Double
+  chest_max : Double
+  back_min : Double
+  back_max : Double
+}
+
+// Type aliases
+
+// Traits
