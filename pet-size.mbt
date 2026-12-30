@@ -27,6 +27,10 @@ pub(all) struct PatternDims {
   belly_length : Double
   fabric_length : Double
   ease : Double
+  piece_count : Int32
+  sleeve_length : Double
+  hood_depth : Double
+  armhole_depth : Double
 }
 
 ///|
@@ -36,6 +40,40 @@ pub fn ease_of(g : Garment) -> Double {
     Vest => 4.0
     Hoodie => 6.0
     Raincoat => 8.0
+  }
+}
+
+///|
+/// Number of cut pieces (pairs counted individually) per garment type.
+/// Vest: back + belly + neck rib + 2 armhole ribs = 5.
+/// Hoodie: back + belly + 2 hood panels + 2 sleeves + 2 cuffs + hem rib = 9.
+/// Raincoat: back + belly + 2 hood panels + 2 sleeves + belly strap = 7.
+pub fn piece_count_of(g : Garment) -> Int32 {
+  match g {
+    Vest => 5
+    Hoodie => 9
+    Raincoat => 7
+  }
+}
+
+///|
+/// Back coverage ratio: a vest stops short of the tail base, a hoodie
+/// covers the full back, a raincoat extends past it for rain shedding.
+pub fn coverage_of(g : Garment) -> Double {
+  match g {
+    Vest => 0.92
+    Hoodie => 1.0
+    Raincoat => 1.08
+  }
+}
+
+///|
+/// Belly panel length as a ratio of back length, per garment type.
+pub fn belly_ratio_of(g : Garment) -> Double {
+  match g {
+    Vest => 0.62
+    Hoodie => 0.72
+    Raincoat => 0.78
   }
 }
 
@@ -84,17 +122,54 @@ pub fn pattern_dims(m : Measurements, g : Garment) -> PatternDims? {
   let ease = ease_of(g)
   let chest_width = (m.chest + ease) / 2.0
   let neck_opening = m.neck + ease * 0.5
-  let belly_length = m.back * 0.72
-  let raw_fabric = m.back * 2.0 + 10.0
+  let back_length = m.back * coverage_of(g)
+  let belly_length = m.back * belly_ratio_of(g)
+  // Sleeves and hood exist only on hoodie / raincoat; a vest is sleeveless.
+  let sleeve_length = match g {
+    Vest => 0.0
+    Hoodie => m.back * 0.34
+    Raincoat => m.back * 0.30
+  }
+  let hood_depth = match g {
+    Vest => 0.0
+    Hoodie => m.neck * 0.55
+    Raincoat => m.neck * 0.48
+  }
+  // Armhole is deepest on a sleeveless vest, shallower where a sleeve joins.
+  let armhole_depth = match g {
+    Vest => chest_width * 0.42
+    Hoodie => chest_width * 0.38
+    Raincoat => chest_width * 0.40
+  }
+  // Raincoat belly strap is cut along the grain, length ~40% of chest.
+  let strap_length = match g {
+    Vest => 0.0
+    Hoodie => 0.0
+    Raincoat => m.chest * 0.4
+  }
+  let pieces = piece_count_of(g)
+  // Fabric estimate stacks the actual panels of this style along the grain:
+  // back panel + belly panel + one sleeve length (pair side by side) +
+  // hood depth + 1cm seam allowance per cut piece. Rounded up to 5cm.
+  let raw_fabric = back_length +
+    belly_length +
+    sleeve_length +
+    hood_depth +
+    strap_length +
+    pieces.to_double()
   let fabric_length = (raw_fabric / 5.0).ceil() * 5.0
   Some({
     size_label: size_label(m.chest),
     chest_width: round1(chest_width),
     neck_opening: round1(neck_opening),
-    back_length: round1(m.back),
+    back_length: round1(back_length),
     belly_length: round1(belly_length),
     fabric_length,
     ease,
+    piece_count: pieces,
+    sleeve_length: round1(sleeve_length),
+    hood_depth: round1(hood_depth),
+    armhole_depth: round1(armhole_depth),
   })
 }
 
@@ -177,10 +252,27 @@ pub fn report(m : Measurements, g : Garment) -> String {
     Some(d) =>
       "推荐尺码: \{d.size_label}\n" +
       "放量: \{d.ease} cm\n" +
+      "裁片数: \{d.piece_count} 片\n" +
       "纸样胸宽(半围): \{d.chest_width} cm\n" +
       "领口围: \{d.neck_opening} cm\n" +
-      "背长: \{d.back_length} cm\n" +
+      "背片长: \{d.back_length} cm\n" +
       "腹长: \{d.belly_length} cm\n" +
+      "袖窿深: \{d.armhole_depth} cm\n" +
+      "袖长: \{d.sleeve_length} cm\n" +
+      "帽深: \{d.hood_depth} cm\n" +
       "建议备布长度: \{d.fabric_length} cm"
   }
+}
+
+///|
+/// Same dog, all three styles side by side: shows how one set of
+/// measurements yields different pattern pieces and fabric per style.
+pub fn compare_report(m : Measurements) -> String {
+  "同一量体（颈围 \{m.neck} / 胸围 \{m.chest} / 背长 \{m.back} cm）三款式对比:\n" +
+  "\n[背心]\n" +
+  report(m, Vest) +
+  "\n\n[连帽卫衣]\n" +
+  report(m, Hoodie) +
+  "\n\n[雨衣]\n" +
+  report(m, Raincoat)
 }
