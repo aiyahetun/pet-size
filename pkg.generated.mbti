@@ -2,9 +2,17 @@
 package "username/pet-size"
 
 // Values
+pub fn belly_ratio_of(Garment) -> Double
+
+pub fn compare_report(Measurements) -> String
+
+pub fn coverage_of(Garment) -> Double
+
 pub fn ease_of(Garment) -> Double
 
 pub fn pattern_dims(Measurements, Garment) -> PatternDims?
+
+pub fn piece_count_of(Garment) -> Int32
 
 pub fn report(Measurements, Garment) -> String
 
@@ -41,6 +49,10 @@ pub(all) struct PatternDims {
   belly_length : Double
   fabric_length : Double
   ease : Double
+  piece_count : Int32
+  sleeve_length : Double
+  hood_depth : Double
+  armhole_depth : Double
 }
 
 pub(all) struct SizeRow {
