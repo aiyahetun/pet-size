@@ -18,7 +18,10 @@ test "hoodie pattern dims for a corgi-like dog" {
       assert_eq(d.neck_opening, 37.0)
       assert_eq(d.back_length, 38.0)
       assert_eq(d.belly_length, 27.4)
-      assert_eq(d.fabric_length, 90.0)
+      assert_eq(d.fabric_length, 110.0)
+      assert_eq(d.piece_count, 9)
+      assert_eq(d.sleeve_length, 12.9)
+      assert_eq(d.hood_depth, 18.7)
       assert_eq(d.ease, 6.0)
     }
     None => fail("expected Some")
@@ -54,4 +57,26 @@ test "size chart has 6 rows and markdown header" {
 test "report mentions size" {
   let m : @pet-size.Measurements = { neck: 34.0, chest: 52.0, back: 38.0, }
   assert_true(@pet-size.report(m, Hoodie).contains("L"))
+}
+
+///|
+test "same dog, three styles differ in pieces and fabric" {
+  let m : @pet-size.Measurements = { neck: 34.0, chest: 52.0, back: 38.0, }
+  let vest = @pet-size.pattern_dims(m, Vest).unwrap()
+  let hoodie = @pet-size.pattern_dims(m, Hoodie).unwrap()
+  let rain = @pet-size.pattern_dims(m, Raincoat).unwrap()
+  // Same size label, but pattern pieces and fabric diverge by style.
+  assert_eq(vest.size_label, hoodie.size_label)
+  assert_eq(vest.piece_count, 5)
+  assert_eq(hoodie.piece_count, 9)
+  assert_eq(rain.piece_count, 7)
+  assert_eq(vest.sleeve_length, 0.0)
+  assert_eq(vest.hood_depth, 0.0)
+  assert_true(hoodie.sleeve_length > rain.sleeve_length)
+  assert_true(rain.back_length > hoodie.back_length)
+  assert_true(hoodie.back_length > vest.back_length)
+  assert_eq(vest.fabric_length, 65.0)
+  assert_eq(hoodie.fabric_length, 110.0)
+  assert_eq(rain.fabric_length, 130.0)
+  assert_true(@pet-size.compare_report(m).contains("三款式对比"))
 }
