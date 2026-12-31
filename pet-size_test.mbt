@@ -80,3 +80,72 @@ test "same dog, three styles differ in pieces and fabric" {
   assert_eq(rain.fabric_length, 130.0)
   assert_true(@pet-size.compare_report(m).contains("三款式对比"))
 }
+
+///|
+test "validation_error names zero and negative fields" {
+  let zero : @pet-size.Measurements = { neck: 0.0, chest: 52.0, back: 38.0, }
+  assert_true(
+    @pet-size.validation_error(zero).unwrap().contains("颈围必须大于 0"),
+  )
+  let neg : @pet-size.Measurements = { neck: 34.0, chest: -52.0, back: 38.0, }
+  assert_true(
+    @pet-size.validation_error(neg).unwrap().contains("胸围必须大于 0"),
+  )
+  let neg_back : @pet-size.Measurements = {
+    neck: 34.0,
+    chest: 52.0,
+    back: -1.0,
+  }
+  assert_true(
+    @pet-size.validation_error(neg_back)
+    .unwrap()
+    .contains("背长必须大于 0"),
+  )
+  assert_true(@pet-size.pattern_dims(zero, Vest) is None)
+}
+
+///|
+test "validation_error catches chest smaller than neck" {
+  let swapped : @pet-size.Measurements = {
+    neck: 52.0,
+    chest: 34.0,
+    back: 38.0,
+  }
+  let reason = @pet-size.validation_error(swapped).unwrap()
+  assert_true(reason.contains("小于颈围"))
+  assert_true(@pet-size.report(swapped, Hoodie).contains("小于颈围"))
+}
+
+///|
+test "validation_error catches extreme back-to-chest ratio and out of range" {
+  // Back far too short for the chest: likely a unit mix-up.
+  let stubby : @pet-size.Measurements = {
+    neck: 34.0,
+    chest: 100.0,
+    back: 20.0,
+  }
+  assert_true(
+    @pet-size.validation_error(stubby).unwrap().contains("比例异常"),
+  )
+  // Back far too long for the chest.
+  let stretched : @pet-size.Measurements = {
+    neck: 20.0,
+    chest: 30.0,
+    back: 60.0,
+  }
+  assert_true(
+    @pet-size.validation_error(stretched).unwrap().contains("比例异常"),
+  )
+  let huge : @pet-size.Measurements = { neck: 34.0, chest: 200.0, back: 38.0, }
+  assert_true(
+    @pet-size.validation_error(huge).unwrap().contains("超出合理范围"),
+  )
+  // A bulldog-like short back (ratio ~0.54) must still pass.
+  let bulldog : @pet-size.Measurements = {
+    neck: 38.0,
+    chest: 56.0,
+    back: 30.0,
+  }
+  assert_true(@pet-size.validation_error(bulldog) is None)
+  assert_true(@pet-size.validate(bulldog))
+}
