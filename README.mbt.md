@@ -16,7 +16,7 @@
 安装 MoonBit 工具链后，在项目根目录：
 
 ```bash
-moon test        # 运行 6 个测试
+moon test        # 运行 10 个测试
 moon run cmd/main  # 运行演示（柯基/泰迪/法斗三例 + 尺码表）
 ```
 
@@ -41,7 +41,10 @@ moon run cmd/main  # 运行演示（柯基/泰迪/法斗三例 + 尺码表）
 - `ease_of(garment) -> Double`：背心 4cm / 卫衣 6cm / 雨衣 8cm 放量。
 - `size_chart() / size_chart_markdown()`：标准尺码表与 Markdown 渲染。
 - `report(measurements, garment) -> String`：中文可读报告。
-- `validate(measurements) -> Bool`：测量合理性校验（范围、胸围≥颈围）。
+- `validate(measurements) -> Bool`：测量合理性校验。
+- `validation_error(measurements) -> String?`：校验不通过时返回具体原因
+  （哪一项、当前值、合理范围），通过时返回 `None`。`report` 会把原因
+  直接带给用户，而不是笼统报错。
 
 ## 设计说明（可解释性）
 
@@ -50,6 +53,18 @@ moon run cmd/main  # 运行演示（柯基/泰迪/法斗三例 + 尺码表）
 - 腹长取背长的 72%，给后腿留活动空间，避免衣服兜住后腿。
 - 备布长度 = 背长×2 + 10cm 缝份，向上取整到 5cm，方便买布。
 - 所有计算为纯函数，无外部依赖，测试覆盖边界、放量差异与非法输入。
+
+## 输入校验
+
+量体数据明显不合理时不硬算，`pattern_dims` 返回 `None`，
+`validation_error` 给出具体原因，`report` 直接展示该原因。校验项：
+
+- 任一尺寸为 0、负数或非数值（NaN）；
+- 超出犬只合理范围：颈围 10–90cm、胸围 15–130cm、背长 10–110cm
+  （常见原因是把英寸当厘米填）；
+- 胸围小于颈围（通常是量反或填反）；
+- 背长/胸围比例极端异常（< 0.35 或 > 1.4）。界限故意放宽：
+  斗牛类短背约 0.54、长身犬低于 0.8 都能通过，只拦明显填错的数据。
 
 ## 许可证
 
