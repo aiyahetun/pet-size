@@ -78,15 +78,59 @@ pub fn belly_ratio_of(g : Garment) -> Double {
 }
 
 ///|
+/// Return a human-readable reason when measurements are implausible,
+/// or None when they pass. Checks, in order: non-finite / non-positive
+/// values, per-field plausible ranges for dogs, chest smaller than neck
+/// (usually swapped or mis-measured), and an extreme back-to-chest ratio
+/// (usually a unit mix-up, e.g. inches entered as centimetres).
+/// The ratio bounds are deliberately wide (0.35..1.4): bulldogs sit near
+/// 0.54 and long-bodied breeds below 0.8, so only gross errors trip it.
+pub fn validation_error(m : Measurements) -> String? {
+  if m.neck != m.neck || m.chest != m.chest || m.back != m.back {
+    return Some("测量数据包含非数值（NaN），请重新量体。")
+  }
+  if m.neck <= 0.0 {
+    return Some("颈围必须大于 0 cm，当前为 \{m.neck} cm。")
+  }
+  if m.chest <= 0.0 {
+    return Some("胸围必须大于 0 cm，当前为 \{m.chest} cm。")
+  }
+  if m.back <= 0.0 {
+    return Some("背长必须大于 0 cm，当前为 \{m.back} cm。")
+  }
+  if m.neck < 10.0 || m.neck > 90.0 {
+    return Some(
+      "颈围 \{m.neck} cm 超出合理范围（10–90 cm），请检查单位是否为 cm。",
+    )
+  }
+  if m.chest < 15.0 || m.chest > 130.0 {
+    return Some(
+      "胸围 \{m.chest} cm 超出合理范围（15–130 cm），请检查单位是否为 cm。",
+    )
+  }
+  if m.back < 10.0 || m.back > 110.0 {
+    return Some(
+      "背长 \{m.back} cm 超出合理范围（10–110 cm），请检查单位是否为 cm。",
+    )
+  }
+  if m.chest < m.neck {
+    return Some(
+      "胸围（\{m.chest} cm）小于颈围（\{m.neck} cm），可能量反或填反了，请重新量体。",
+    )
+  }
+  let ratio = m.back / m.chest
+  if ratio < 0.35 || ratio > 1.4 {
+    return Some(
+      "背长/胸围比例异常（背长 \{m.back} cm / 胸围 \{m.chest} cm），可能混用了英寸与厘米，请重新量体。",
+    )
+  }
+  None
+}
+
+///|
 /// Validate measurements are plausible for dogs.
 pub fn validate(m : Measurements) -> Bool {
-  m.neck >= 10.0 &&
-  m.neck <= 90.0 &&
-  m.chest >= 15.0 &&
-  m.chest <= 130.0 &&
-  m.back >= 10.0 &&
-  m.back <= 110.0 &&
-  m.chest >= m.neck
+  validation_error(m) is None
 }
 
 ///|
@@ -248,7 +292,11 @@ pub fn size_chart_markdown() -> String {
 pub fn report(m : Measurements, g : Garment) -> String {
   match pattern_dims(m, g) {
     None =>
-      "测量数据不合理：请检查颈围/胸围/背长（cm），胸围应不小于颈围。"
+      match validation_error(m) {
+        Some(reason) => "测量数据不合理：" + reason
+        None =>
+          "测量数据不合理：请检查颈围/胸围/背长（cm）。"
+      }
     Some(d) =>
       "推荐尺码: \{d.size_label}\n" +
       "放量: \{d.ease} cm\n" +
