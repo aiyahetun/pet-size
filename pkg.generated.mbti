@@ -26,6 +26,8 @@ pub fn size_label(Double) -> String
 
 pub fn validate(Measurements) -> Bool
 
+pub fn validation_error(Measurements) -> String?
+
 // Errors
 
 // Types and methods
