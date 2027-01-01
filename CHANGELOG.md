@@ -1,5 +1,13 @@
 # Changelog
 
+## 2027-01-01
+
+- 网页演示：新增 `cmd/web` 入口包，把 `validation_error` 与三款式
+  对比计算导出，经 `moon build --target js` 编译核心库为
+  `docs/pet-size.js`；`docs/index.html` 输入颈围/胸围/背长即可看到
+  推荐尺码与三款式裁片/尺寸/备布对比，校验提示与库一致。
+  浏览器运行的是同一份 MoonBit 代码，无 JS 公式复刻，不收集数据。
+
 ## 2026-12-31
 
 - 输入校验：新增 `validation_error`，量体数据不合理时返回具体原因
