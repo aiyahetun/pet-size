@@ -1,0 +1,15 @@
+// Generated file, DON'T EDIT IT
+package "username/pet-size/cmd/web"
+
+// Values
+pub fn compare_json(Double, Double, Double) -> String
+
+pub fn validation_error_js(Double, Double, Double) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
