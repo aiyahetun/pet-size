@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pet-size 网页演示：宠物服装尺码与纸样尺寸计算器</title>
+<style>
+  body { font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+         max-width: 760px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; color: #222; }
+  h1 { font-size: 1.4rem; }
+  .note { color: #555; font-size: .9rem; }
+  form { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1.2rem 0; }
+  label { display: flex; flex-direction: column; font-size: .9rem; gap: .25rem; }
+  input { width: 8rem; padding: .45rem .6rem; font-size: 1rem;
+          border: 1px solid #bbb; border-radius: 6px; }
+  #error { color: #b00020; min-height: 1.6em; }
+  table { border-collapse: collapse; width: 100%; margin-top: .5rem; }
+  th, td { border: 1px solid #ddd; padding: .45rem .6rem; text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { background: #f5f5f5; }
+  #size { font-size: 1.1rem; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>pet-size：宠物服装尺码与纸样尺寸计算器</h1>
+<p class="note">
+  这是演示页面。计算逻辑不是 JavaScript 复刻：核心库用
+  <a href="https://www.moonbitlang.com/">MoonBit</a> 编写（仓库根目录
+  <code>pet-size.mbt</code>），由 <code>moon build --target js</code> 编译为
+  JavaScript 后在本页直接运行，与命令行演示共用同一份代码。
+  本页不收集、不上传任何数据，所有计算都在你的浏览器里完成。
+</p>
+
+<form id="form">
+  <label>颈围 (cm)
+    <input id="neck" type="number" step="0.1" min="0" value="34" required>
+  </label>
+  <label>胸围 (cm)
+    <input id="chest" type="number" step="0.1" min="0" value="52" required>
+  </label>
+  <label>背长 (cm)
+    <input id="back" type="number" step="0.1" min="0" value="38" required>
+  </label>
+</form>
+
+<p id="error" role="alert"></p>
+<p id="size"></p>
+<div id="result"></div>
+
+<p class="note">
+  同一量体下三款式的裁片与用料不同：背心无袖无帽、背片覆盖 92%；
+  连帽卫衣全覆盖、含袖与帽；雨衣覆盖 108%、含腹带。
+  备布长度按该款式实际裁片沿布纹叠加估算，向上取整到 5cm。
+  源码与说明见
+  <a href="https://github.com/aiyahetun/pet-size">github.com/aiyahetun/pet-size</a>。
+</p>
+
+<script type="module">
+  import { compareJson } from "./pet-size.js";
+
+  const fields = ["neck", "chest", "back"].map(id => document.getElementById(id));
+  const errorEl = document.getElementById("error");
+  const sizeEl = document.getElementById("size");
+  const resultEl = document.getElementById("result");
+
+  const rows = [
+    ["放量 (cm)", s => s.ease],
+    ["裁片数 (片)", s => s.pieceCount],
+    ["纸样胸宽·半围 (cm)", s => s.chestWidth],
+    ["领口围 (cm)", s => s.neckOpening],
+    ["背片长 (cm)", s => s.backLength],
+    ["腹长 (cm)", s => s.bellyLength],
+    ["袖长 (cm)", s => s.sleeveLength || "无袖"],
+    ["帽深 (cm)", s => s.hoodDepth || "无帽"],
+    ["袖窿深 (cm)", s => s.armholeDepth],
+    ["建议备布长度 (cm)", s => s.fabricLength],
+  ];
+
+  function render() {
+    const [neck, chest, back] = fields.map(f => Number(f.value));
+    const data = JSON.parse(compareJson(neck, chest, back));
+    if (data.error) {
+      errorEl.textContent = "测量数据不合理：" + data.error;
+      sizeEl.textContent = "";
+      resultEl.innerHTML = "";
+      return;
+    }
+    errorEl.textContent = "";
+    sizeEl.textContent = "推荐尺码：" + data.size;
+    const head = "<tr><th>项目</th>" +
+      data.styles.map(s => `<th>${s.name}</th>`).join("") + "</tr>";
+    const body = rows.map(([label, get]) =>
+      `<tr><td>${label}</td>` +
+      data.styles.map(s => `<td>${get(s)}</td>`).join("") + "</tr>"
+    ).join("");
+    resultEl.innerHTML = `<table><thead>${head}</thead><tbody>${body}</tbody></table>`;
+  }
+
+  fields.forEach(f => f.addEventListener("input", render));
+  render();
+</script>
+</body>
+</html>
