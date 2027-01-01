@@ -20,6 +20,24 @@ moon test        # 运行 10 个测试
 moon run cmd/main  # 运行演示（柯基/泰迪/法斗三例 + 尺码表）
 ```
 
+## 网页演示
+
+`docs/index.html` 是一个静态演示页：输入颈围/胸围/背长，显示推荐尺码和
+背心/连帽卫衣/雨衣三款式的裁片数、背片长、腹长、袖长、帽深与备布对比。
+计算不是 JavaScript 复刻：`cmd/web/web.mbt` 把核心库的 `validation_error`
+与 `pattern_dims` 导出，经 `moon build --target js --release` 编译为
+`docs/pet-size.js`，页面直接运行同一份 MoonBit 代码，校验口径与库一致。
+页面不收集任何数据。
+
+本地查看（ES module 需要 http，不能直接双击文件）：
+
+```bash
+python3 -m http.server -d docs 8000   # 打开 http://localhost:8000
+```
+
+也可以在 GitHub 仓库 Settings → Pages 里选 `main` 分支 `/docs` 目录发布。
+改动核心公式后需重新编译并更新 `docs/pet-size.js`（文件头有说明）。
+
 演示输出示例：
 
 ```
