@@ -20,6 +20,18 @@ moon test        # 运行 10 个测试
 moon run cmd/main  # 运行演示（柯基/泰迪/法斗三例 + 尺码表）
 ```
 
+也可以直接传量体参数（颈围 胸围 背长，单位 cm）：
+
+```bash
+moon run cmd/main -- 34 52 38          # 该量体的三款式对比（背心/连帽卫衣/雨衣）
+moon run cmd/main -- 34 52 38 hoodie   # 只看单款报告（vest / hoodie / raincoat）
+moon run cmd/main -- --help            # 显示用法
+```
+
+参数个数不对、量体不是数字或款式不认识时，会打印具体错误加用法并
+以非零状态退出，不会崩溃；量体数值不合理时，报告里直接展示
+`validation_error` 给出的原因。
+
 ## 网页演示
 
 `docs/index.html` 是一个静态演示页：输入颈围/胸围/背长，显示推荐尺码和
