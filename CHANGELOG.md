@@ -1,5 +1,16 @@
 # Changelog
 
+## 2027-01-02
+
+- 命令行参数：`cmd/main` 支持传量体运行——
+  `moon run cmd/main -- 34 52 38`（颈围/胸围/背长，cm）输出三款式
+  对比，可选第四参数 `vest` / `hoodie` / `raincoat` 输出单款报告；
+  无参数保持原内置演示（三例 + 尺码表）不变，`--help` / `-h`
+  显示用法。参数个数不对、非数字或款式不认识时打印具体错误加用法
+  并以非零状态退出；量体不合理时报告展示 `validation_error` 原因。
+  参数读取用 `moonbitlang/core/env` 的 `args()`，数字解析用
+  `moonbitlang/core/string` 的 `parse_double`。测试仍为 10 个，全部通过。
+
 ## 2027-01-01
 
 - 网页演示：新增 `cmd/web` 入口包，把 `validation_error` 与三款式
