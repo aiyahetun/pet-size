@@ -67,6 +67,23 @@
   dl{margin:0;display:grid;grid-template-columns:1fr auto;row-gap:.34rem;font-size:.92rem}
   dt{color:var(--muted)} dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
   dd .none{color:#c3ab90;font-weight:400}
+  .logic{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1.1rem}
+  .logic h3{margin:0 0 .5rem;font-size:.98rem}
+  .logic p,.logic li{font-size:.9rem;color:#5d4a38}
+  .logic ul{margin:.3rem 0;padding-left:1.15rem}
+  .formula{background:#fff;border:1px solid var(--line);border-radius:12px;
+           padding:.65rem .85rem;font-family:ui-monospace,Menlo,Consolas,monospace;
+           font-size:.84rem;margin:.45rem 0;overflow-x:auto;white-space:nowrap}
+  table{border-collapse:collapse;width:100%;font-size:.9rem;margin-top:.4rem}
+  th,td{border-bottom:1px solid var(--line);padding:.38rem .5rem;text-align:center;
+        font-variant-numeric:tabular-nums}
+  th{color:var(--muted);font-weight:600}
+  tr.hl td{background:var(--accent-soft);font-weight:700}
+  .steps{counter-reset:step;list-style:none;padding:0;margin:0}
+  .steps li{counter-increment:step;padding:.45rem 0 .45rem 2.3rem;position:relative}
+  .steps li::before{content:counter(step);position:absolute;left:0;top:.4rem;width:1.55rem;height:1.55rem;
+    border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:.85rem;
+    display:grid;place-items:center}
   footer{color:var(--muted);font-size:.88rem;margin-top:1.4rem}
   footer a{color:var(--accent);text-decoration:none;font-weight:600}
   footer a:hover{text-decoration:underline}
@@ -130,6 +147,58 @@
     <div class="cards" id="cards"></div>
   </section>
 
+  <section class="panel" aria-label="计算逻辑说明">
+    <h2>计算逻辑是怎么来的</h2>
+    <ol class="steps">
+      <li><b>先校验量体。</b>颈围 10–90、胸围 15–130、背长 10–110cm 之外，
+        或胸围小于颈围、背长/胸围比例极端异常（&lt;0.35 或 &gt;1.4），
+        直接报具体原因不计算——多半是量反了或英寸厘米混用了。
+        比例界限故意放宽：斗牛犬约 0.54、长身犬种低于 0.8 都能通过。</li>
+      <li><b>尺码只看胸围。</b>胸围是宠物服装的绑定尺寸：背长差一点能靠
+        款式覆盖率吸收，胸围小了直接穿不进去。</li>
+      <li><b>按款式加放量。</b>贴身背心放 4cm、卫衣 6cm、雨衣要罩在毛和
+        内搭外放 8cm；领口只分到一半放量，避免领口垮掉。</li>
+      <li><b>每款式独立规则。</b>背片覆盖率、腹长比例、袖长、帽深、
+        袖窿深三款各不相同，所以同一只狗三款的裁片和用料必然不同。</li>
+      <li><b>备布按裁片叠加。</b>背片+腹片+一侧袖长（双袖并排）+帽深
+        +雨衣腹带+每片 1cm 缝份，沿布纹叠起来，向上取整到 5cm。</li>
+    </ol>
+
+    <div class="logic" style="margin-top:1.1rem">
+      <div>
+        <h3>核心公式</h3>
+        <div class="formula">纸样胸宽(半围) = (胸围 + 放量) / 2</div>
+        <div class="formula">领口围 = 颈围 + 放量 × 0.5</div>
+        <div class="formula">背片长 = 背长 × 覆盖率（92% / 100% / 108%）</div>
+        <div class="formula">腹长 = 背长 × 腹长比（62% / 72% / 78%）</div>
+        <div class="formula">袖长 = 背长 × 0.34（卫衣）/ 0.30（雨衣），背心无袖</div>
+        <div class="formula">帽深 = 颈围 × 0.55（卫衣）/ 0.48（雨衣），背心无帽</div>
+        <div class="formula">袖窿深 = 胸宽 × 0.42 / 0.38 / 0.40（背心最深）</div>
+        <div class="formula">备布 = ⌈(背片+腹片+袖长+帽深+腹带+裁片数) / 5⌉ × 5</div>
+        <p>裁片数：背心 5 片（背+腹+领罗纹+2 袖窿罗纹）；
+           卫衣 9 片（背+腹+2 帽片+2 袖+2 袖口+下摆罗纹）；
+           雨衣 7 片（背+腹+2 帽片+2 袖+腹带，腹带长 = 胸围 × 0.4）。</p>
+      </div>
+      <div>
+        <h3>尺码表（按胸围）</h3>
+        <table>
+          <thead><tr><th>尺码</th><th>胸围 (cm)</th><th>参考背长 (cm)</th></tr></thead>
+          <tbody id="size-chart"></tbody>
+        </table>
+        <p>当前量体命中的尺码行会高亮。背长只是参考区间，
+           实际纸样长度按你的背长实测值算，不按尺码档位取整。</p>
+        <h3 style="margin-top:1rem">一个例子</h3>
+        <p>颈围 34 / 胸围 52 / 背长 38：胸围 52 落入 L 档。
+           背心备布 65cm、卫衣 110cm、雨衣 130cm——
+           差距来自袖、帽、腹带和覆盖率，不是拍脑袋乘系数。</p>
+      </div>
+    </div>
+    <p style="color:var(--muted);font-size:.88rem;margin-bottom:0">
+      说明：以上系数是演示用的简化规则，用于展示「量体 → 尺码 → 裁片 → 备布」
+      的计算链路，未经实缝验证，不能直接当可售纸样使用。
+      真正制版还需要犬种体型、面料弹性与试缝修正。</p>
+  </section>
+
   <footer>
     <p>计算逻辑不是 JavaScript 复刻：核心库用
       <a href="https://www.moonbitlang.com/">MoonBit</a> 编写（仓库根目录
@@ -169,6 +238,12 @@
   const sizeEl = document.getElementById("size");
   const cardsEl = document.getElementById("cards");
   const panelEl = document.getElementById("result-panel");
+  const chartEl = document.getElementById("size-chart");
+  const chart = [
+    ["XS", "20–30", "18–24"], ["S", "30–40", "24–30"],
+    ["M", "40–52", "30–38"], ["L", "52–66", "38–46"],
+    ["XL", "66–82", "46–56"], ["XXL", "82–100", "56–68"],
+  ];
 
   function render() {
     const [neck, chest, back] = nums.map(f => Number(f.value));
@@ -181,11 +256,16 @@
       errorEl.textContent = "⚠️ 测量数据不合理：" + data.error;
       errorEl.style.display = "block";
       panelEl.style.display = "none";
+      chartEl.innerHTML = chart.map(([label, c, b]) =>
+        `<tr><td>${label}</td><td>${c}</td><td>${b}</td></tr>`).join("");
       return;
     }
     errorEl.style.display = "none";
     panelEl.style.display = "";
     sizeEl.textContent = data.size;
+    chartEl.innerHTML = chart.map(([label, c, b]) =>
+      `<tr${label === data.size ? ' class="hl"' : ""}><td>${label}</td><td>${c}</td><td>${b}</td></tr>`
+    ).join("");
     const maxFabric = Math.max(...data.styles.map(s => s.fabricLength));
     cardsEl.innerHTML = data.styles.map((s, i) => `
       <article class="card">
