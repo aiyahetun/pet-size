@@ -3,100 +3,210 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>pet-size 网页演示：宠物服装尺码与纸样尺寸计算器</title>
+<title>pet-size · 宠物服装尺码与纸样尺寸计算器</title>
+<meta name="description" content="输入狗狗颈围、胸围、背长，实时算出推荐尺码与背心、连帽卫衣、雨衣三款式的裁片与备布长度。MoonBit 核心库编译为 JavaScript 在浏览器本地运行。">
 <style>
-  body { font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-         max-width: 760px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; color: #222; }
-  h1 { font-size: 1.4rem; }
-  .note { color: #555; font-size: .9rem; }
-  form { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1.2rem 0; }
-  label { display: flex; flex-direction: column; font-size: .9rem; gap: .25rem; }
-  input { width: 8rem; padding: .45rem .6rem; font-size: 1rem;
-          border: 1px solid #bbb; border-radius: 6px; }
-  #error { color: #b00020; min-height: 1.6em; }
-  table { border-collapse: collapse; width: 100%; margin-top: .5rem; }
-  th, td { border: 1px solid #ddd; padding: .45rem .6rem; text-align: right; }
-  th:first-child, td:first-child { text-align: left; }
-  thead th { background: #f5f5f5; }
-  #size { font-size: 1.1rem; font-weight: 600; }
+  :root{
+    --bg:#fdf6ec; --card:#fffdf8; --ink:#2d2118; --muted:#8a7663;
+    --accent:#e4572e; --accent-soft:#fde8df; --teal:#177e70; --teal-soft:#dff2ee;
+    --gold:#e9a13b; --gold-soft:#fdf0da; --line:#f0e2d0; --radius:18px;
+    --shadow:0 10px 30px rgba(120,72,20,.10);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+       background:radial-gradient(900px 420px at 85% -80px,#ffe3c2 0,transparent 60%),
+                  radial-gradient(700px 380px at -120px 220px,#ffe9d6 0,transparent 55%),var(--bg);
+       color:var(--ink);line-height:1.6}
+  .wrap{max-width:980px;margin:0 auto;padding:2.2rem 1.1rem 3rem}
+  header{display:flex;flex-wrap:wrap;align-items:center;gap:1.2rem;margin-bottom:1.4rem}
+  .logo{width:64px;height:64px;border-radius:20px;background:linear-gradient(140deg,#f2762e,#e4572e);
+        display:grid;place-items:center;font-size:34px;box-shadow:var(--shadow)}
+  h1{font-size:1.65rem;margin:0;letter-spacing:.01em}
+  h1 .en{color:var(--accent)}
+  .sub{color:var(--muted);margin:.15rem 0 0;font-size:.95rem}
+  .badge{margin-left:auto;background:var(--teal-soft);color:var(--teal);font-weight:600;
+         padding:.35rem .8rem;border-radius:999px;font-size:.85rem;white-space:nowrap}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+         box-shadow:var(--shadow);padding:1.3rem 1.4rem;margin-bottom:1.2rem}
+  .panel h2{font-size:1.02rem;margin:0 0 1rem;display:flex;align-items:center;gap:.5rem}
+  .panel h2::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1.1rem}
+  .field label{display:flex;justify-content:space-between;font-size:.92rem;font-weight:600;margin-bottom:.4rem}
+  .field label output{color:var(--accent);font-variant-numeric:tabular-nums}
+  .field .row{display:flex;align-items:center;gap:.6rem}
+  input[type=number]{width:5.2rem;padding:.5rem .55rem;font-size:1rem;text-align:right;
+    border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  input[type=number]:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+  input[type=range]{flex:1;accent-color:var(--accent);height:6px;cursor:pointer}
+  .hint{color:var(--muted);font-size:.82rem;margin-top:.35rem}
+  #error{display:none;background:#fdecea;color:#b3261e;border:1px solid #f5c6c0;
+         border-radius:12px;padding:.7rem 1rem;margin-bottom:1.2rem;font-size:.95rem}
+  .result-head{display:flex;flex-wrap:wrap;align-items:center;gap:1rem;margin-bottom:1.1rem}
+  .size-badge{display:flex;align-items:center;gap:.8rem;background:linear-gradient(140deg,#f2762e,#e4572e);
+    color:#fff;border-radius:16px;padding:.7rem 1.2rem;box-shadow:var(--shadow)}
+  .size-badge .cap{font-size:.8rem;opacity:.85;line-height:1.25}
+  .size-badge .val{font-size:2rem;font-weight:800;line-height:1}
+  .result-head p{margin:0;color:var(--muted);font-size:.92rem;max-width:34rem}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.1rem}
+  .card{border:1.5px solid var(--line);border-radius:var(--radius);padding:1.15rem 1.2rem;background:#fff;
+        transition:transform .15s ease,box-shadow .15s ease}
+  .card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+  .card .top{display:flex;align-items:center;gap:.65rem;margin-bottom:.55rem}
+  .card .icon{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:23px}
+  .card:nth-child(1) .icon{background:var(--accent-soft)}
+  .card:nth-child(2) .icon{background:var(--gold-soft)}
+  .card:nth-child(3) .icon{background:var(--teal-soft)}
+  .card h3{margin:0;font-size:1.08rem}
+  .card .desc{color:var(--muted);font-size:.85rem;margin:0 0 .9rem;min-height:2.6em}
+  .fabric{margin-bottom:.9rem}
+  .fabric .cap{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted)}
+  .fabric .cap b{color:var(--ink);font-size:1rem}
+  .bar{height:9px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:.3rem}
+  .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f2a03d,#e4572e);
+         transition:width .35s ease}
+  dl{margin:0;display:grid;grid-template-columns:1fr auto;row-gap:.34rem;font-size:.92rem}
+  dt{color:var(--muted)} dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+  dd .none{color:#c3ab90;font-weight:400}
+  footer{color:var(--muted);font-size:.88rem;margin-top:1.4rem}
+  footer a{color:var(--accent);text-decoration:none;font-weight:600}
+  footer a:hover{text-decoration:underline}
+  code{background:var(--accent-soft);padding:.05rem .35rem;border-radius:6px;font-size:.85em}
+  @media (max-width:560px){.badge{margin-left:0}h1{font-size:1.35rem}}
 </style>
 </head>
 <body>
-<h1>pet-size：宠物服装尺码与纸样尺寸计算器</h1>
-<p class="note">
-  这是演示页面。计算逻辑不是 JavaScript 复刻：核心库用
-  <a href="https://www.moonbitlang.com/">MoonBit</a> 编写（仓库根目录
-  <code>pet-size.mbt</code>），由 <code>moon build --target js</code> 编译为
-  JavaScript 后在本页直接运行，与命令行演示共用同一份代码。
-  本页不收集、不上传任何数据，所有计算都在你的浏览器里完成。
-</p>
+<div class="wrap">
+  <header>
+    <div class="logo" aria-hidden="true">🐶</div>
+    <div>
+      <h1><span class="en">pet-size</span> 宠物服装尺码计算器</h1>
+      <p class="sub">量三围，出尺码、裁片和备布长度 —— 背心 / 连帽卫衣 / 雨衣一次算清</p>
+    </div>
+    <span class="badge">MoonBit 核心 · 浏览器本地计算</span>
+  </header>
 
-<form id="form">
-  <label>颈围 (cm)
-    <input id="neck" type="number" step="0.1" min="0" value="34" required>
-  </label>
-  <label>胸围 (cm)
-    <input id="chest" type="number" step="0.1" min="0" value="52" required>
-  </label>
-  <label>背长 (cm)
-    <input id="back" type="number" step="0.1" min="0" value="38" required>
-  </label>
-</form>
+  <section class="panel" aria-label="输入狗狗量体">
+    <h2>狗狗量体（cm）</h2>
+    <div class="inputs">
+      <div class="field">
+        <label for="neck">颈围 <output id="neck-out"></output></label>
+        <div class="row">
+          <input id="neck-range" type="range" min="10" max="90" step="0.5" value="34" aria-label="颈围滑杆">
+          <input id="neck" type="number" step="0.1" min="0" value="34" required>
+        </div>
+        <p class="hint">脖子最细处绕一圈</p>
+      </div>
+      <div class="field">
+        <label for="chest">胸围 <output id="chest-out"></output></label>
+        <div class="row">
+          <input id="chest-range" type="range" min="15" max="130" step="0.5" value="52" aria-label="胸围滑杆">
+          <input id="chest" type="number" step="0.1" min="0" value="52" required>
+        </div>
+        <p class="hint">前腿后方胸腔最宽处绕一圈</p>
+      </div>
+      <div class="field">
+        <label for="back">背长 <output id="back-out"></output></label>
+        <div class="row">
+          <input id="back-range" type="range" min="10" max="110" step="0.5" value="38" aria-label="背长滑杆">
+          <input id="back" type="number" step="0.1" min="0" value="38" required>
+        </div>
+        <p class="hint">颈根到尾根沿背部量</p>
+      </div>
+    </div>
+  </section>
 
-<p id="error" role="alert"></p>
-<p id="size"></p>
-<div id="result"></div>
+  <p id="error" role="alert"></p>
 
-<p class="note">
-  同一量体下三款式的裁片与用料不同：背心无袖无帽、背片覆盖 92%；
-  连帽卫衣全覆盖、含袖与帽；雨衣覆盖 108%、含腹带。
-  备布长度按该款式实际裁片沿布纹叠加估算，向上取整到 5cm。
-  源码与说明见
-  <a href="https://github.com/aiyahetun/pet-size">github.com/aiyahetun/pet-size</a>。
-</p>
+  <section class="panel" id="result-panel" aria-label="计算结果">
+    <div class="result-head">
+      <div class="size-badge">
+        <span class="cap">推荐<br>尺码</span>
+        <span class="val" id="size">–</span>
+      </div>
+      <p>同一只狗、三款式，裁片与用料各不相同：背心无袖无帽、背片覆盖 92%；
+         连帽卫衣全覆盖含袖与帽；雨衣覆盖 108% 并加腹带。
+         备布长度按实际裁片沿布纹叠加估算，向上取整到 5cm。</p>
+    </div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <footer>
+    <p>计算逻辑不是 JavaScript 复刻：核心库用
+      <a href="https://www.moonbitlang.com/">MoonBit</a> 编写（仓库根目录
+      <code>pet-size.mbt</code>），由 <code>moon build --target js</code> 编译为
+      JavaScript 后在本页直接运行，与命令行演示共用同一份代码。
+      本页不收集、不上传任何数据。</p>
+    <p>源码与说明：
+      <a href="https://github.com/aiyahetun/pet-size">github.com/aiyahetun/pet-size</a></p>
+  </footer>
+</div>
 
 <script type="module">
   import { compareJson } from "./pet-size.js";
 
-  const fields = ["neck", "chest", "back"].map(id => document.getElementById(id));
-  const errorEl = document.getElementById("error");
-  const sizeEl = document.getElementById("size");
-  const resultEl = document.getElementById("result");
-
+  const meta = [
+    { icon: "🎽", desc: "无袖无帽，背片覆盖 92%，凉快好穿脱，适合日常与夏季。" },
+    { icon: "🧥", desc: "全覆盖，含袖与帽，保暖款；裁片最多，备布也最长。" },
+    { icon: "☔", desc: "覆盖 108% 加腹带，挡雨护肚，雨天出门不湿毛。" },
+  ];
   const rows = [
-    ["放量 (cm)", s => s.ease],
-    ["裁片数 (片)", s => s.pieceCount],
-    ["纸样胸宽·半围 (cm)", s => s.chestWidth],
-    ["领口围 (cm)", s => s.neckOpening],
-    ["背片长 (cm)", s => s.backLength],
-    ["腹长 (cm)", s => s.bellyLength],
-    ["袖长 (cm)", s => s.sleeveLength || "无袖"],
-    ["帽深 (cm)", s => s.hoodDepth || "无帽"],
-    ["袖窿深 (cm)", s => s.armholeDepth],
-    ["建议备布长度 (cm)", s => s.fabricLength],
+    ["裁片数", s => s.pieceCount + " 片"],
+    ["放量", s => s.ease + " cm"],
+    ["纸样胸宽 · 半围", s => s.chestWidth + " cm"],
+    ["领口围", s => s.neckOpening + " cm"],
+    ["背片长", s => s.backLength + " cm"],
+    ["腹长", s => s.bellyLength + " cm"],
+    ["袖长", s => s.sleeveLength ? s.sleeveLength + " cm" : null],
+    ["帽深", s => s.hoodDepth ? s.hoodDepth + " cm" : null],
+    ["袖窿深", s => s.armholeDepth + " cm"],
   ];
 
+  const ids = ["neck", "chest", "back"];
+  const nums = ids.map(id => document.getElementById(id));
+  const ranges = ids.map(id => document.getElementById(id + "-range"));
+  const outs = ids.map(id => document.getElementById(id + "-out"));
+  const errorEl = document.getElementById("error");
+  const sizeEl = document.getElementById("size");
+  const cardsEl = document.getElementById("cards");
+  const panelEl = document.getElementById("result-panel");
+
   function render() {
-    const [neck, chest, back] = fields.map(f => Number(f.value));
+    const [neck, chest, back] = nums.map(f => Number(f.value));
+    ids.forEach((_, i) => {
+      outs[i].textContent = nums[i].value ? nums[i].value + " cm" : "";
+      if (document.activeElement !== ranges[i]) ranges[i].value = nums[i].value;
+    });
     const data = JSON.parse(compareJson(neck, chest, back));
     if (data.error) {
-      errorEl.textContent = "测量数据不合理：" + data.error;
-      sizeEl.textContent = "";
-      resultEl.innerHTML = "";
+      errorEl.textContent = "⚠️ 测量数据不合理：" + data.error;
+      errorEl.style.display = "block";
+      panelEl.style.display = "none";
       return;
     }
-    errorEl.textContent = "";
-    sizeEl.textContent = "推荐尺码：" + data.size;
-    const head = "<tr><th>项目</th>" +
-      data.styles.map(s => `<th>${s.name}</th>`).join("") + "</tr>";
-    const body = rows.map(([label, get]) =>
-      `<tr><td>${label}</td>` +
-      data.styles.map(s => `<td>${get(s)}</td>`).join("") + "</tr>"
-    ).join("");
-    resultEl.innerHTML = `<table><thead>${head}</thead><tbody>${body}</tbody></table>`;
+    errorEl.style.display = "none";
+    panelEl.style.display = "";
+    sizeEl.textContent = data.size;
+    const maxFabric = Math.max(...data.styles.map(s => s.fabricLength));
+    cardsEl.innerHTML = data.styles.map((s, i) => `
+      <article class="card">
+        <div class="top"><span class="icon" aria-hidden="true">${meta[i].icon}</span>
+          <h3>${s.name}</h3></div>
+        <p class="desc">${meta[i].desc}</p>
+        <div class="fabric">
+          <div class="cap"><span>建议备布长度</span><b>${s.fabricLength} cm</b></div>
+          <div class="bar"><i style="width:${Math.round(s.fabricLength / maxFabric * 100)}%"></i></div>
+        </div>
+        <dl>${rows.map(([label, get]) => {
+          const v = get(s);
+          return `<dt>${label}</dt><dd>${v === null ? '<span class="none">—</span>' : v}</dd>`;
+        }).join("")}</dl>
+      </article>`).join("");
   }
 
-  fields.forEach(f => f.addEventListener("input", render));
+  nums.forEach((f, i) => {
+    f.addEventListener("input", render);
+    ranges[i].addEventListener("input", () => { f.value = ranges[i].value; render(); });
+  });
   render();
 </script>
 </body>
