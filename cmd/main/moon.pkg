@@ -1,5 +1,7 @@
 import {
   "username/pet-size" @lib,
+  "moonbitlang/core/env",
+  "moonbitlang/core/string",
 }
 
 pkgtype(kind: "executable")
